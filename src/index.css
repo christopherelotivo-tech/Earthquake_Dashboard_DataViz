@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --breakpoint-md: 800px;
+}
+
+@layer base {
+  body {
+    background-color: #f1f5f9;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #eaf0f3;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 2px 6px;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: #0f766e;
+}
+
+.leaflet-tooltip.eq-map-tooltip {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(20, 45, 78, 0.14);
+  padding: 6px 10px;
+  white-space: normal;
+  max-width: 265px;
+}
+
+.leaflet-tooltip.eq-map-tooltip::before {
+  border-top-color: rgba(255, 255, 255, 0.98);
+}
