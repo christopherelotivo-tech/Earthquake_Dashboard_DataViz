@@ -61,15 +61,14 @@ export const MonthlyActivityHeatmap = memo(function MonthlyActivityHeatmap({
 
   const subtitle =
     hasTimeSelection && activePeriodLabel && matrixTotal > 0
-      ? `Comparing all 2021–2025 UTC months · ${activePeriodLabel} active (click to deselect)`
-      : 'Year-by-month UTC frequency · fixed nonlinear scale · click a cell to cross-filter';
+      ? `Comparing all months (2021–2025) · ${activePeriodLabel} selected (click to clear)`
+      : 'Monthly activity by year · darker green means more events · click a box to filter';
 
   return (
     <Panel
       title="Monthly earthquake activity"
       subtitle={subtitle}
       className="flex h-full flex-col"
-      extra={<span className="text-xs text-slate-500">USGS · UTC</span>}
     >
       <div className="relative flex flex-1 flex-col justify-between overflow-x-auto px-4 pb-3">
         <div className="min-w-[540px]">
@@ -197,8 +196,9 @@ export const MonthlyActivityHeatmap = memo(function MonthlyActivityHeatmap({
               aria-label="Nonlinear sequential monthly count legend: 0, 1 to 20, 21 to 30, 31 to 50, 51 to 100, and 101 or more events"
             >
               <span className="text-xs font-medium text-slate-500">
-                Events / UTC month:
+                Events per month (UTC):
               </span>
+              <span className="text-[11px] text-slate-500">Fewer</span>
               {HEATMAP_TIERS.map((tier) => (
                 <span
                   key={tier.id}
@@ -211,6 +211,7 @@ export const MonthlyActivityHeatmap = memo(function MonthlyActivityHeatmap({
                   <span className="text-slate-700">{tier.label}</span>
                 </span>
               ))}
+              <span className="text-[11px] text-slate-500">More</span>
             </div>
           </div>
         </div>

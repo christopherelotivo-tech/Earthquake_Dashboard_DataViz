@@ -71,8 +71,8 @@ export const MagnitudeGroupBarChart = memo(function MagnitudeGroupBarChart({
 
   const subtitle =
     isComparisonContext && selectedDef
-      ? `Comparing all magnitude groups · ${selectedDef.label} active (click bar to deselect)`
-      : 'Zero-based count · click a bar to cross-filter';
+      ? `Comparing all strength levels · ${selectedDef.label} selected (click bar to clear)`
+      : 'Total earthquakes by strength · click a bar to filter';
 
   const ariaSummary = magnitudeGroups
     .map(
@@ -106,13 +106,11 @@ export const MagnitudeGroupBarChart = memo(function MagnitudeGroupBarChart({
             type="button"
             disabled={disabled}
             onClick={() => onToggleMagnitude(selectedMagnitude)}
-            className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            className="rounded border border-slate-300 bg-slate-100 px-2 py-1 text-xs font-medium text-[#142D4E] transition-colors hover:bg-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142D4E]/40"
           >
             Clear category ×
           </button>
-        ) : (
-          <span className="text-xs text-slate-500">USGS · UTC</span>
-        )
+        ) : undefined
       }
     >
       <div className="relative overflow-hidden px-4 pb-2.5">

@@ -128,19 +128,19 @@ export const DEPTH_GROUPS: readonly DepthGroupDefinition[] = [
     key: 'shallow',
     label: 'Shallow',
     csvCategory: 'Shallow (<70 km)',
-    filterLabel: 'Shallow: 0 to <70 km',
+    filterLabel: 'Shallow (under 70 km)',
   },
   {
     key: 'intermediate',
     label: 'Intermediate',
     csvCategory: 'Intermediate (70–300 km)',
-    filterLabel: 'Intermediate: 70–300 km',
+    filterLabel: 'Medium depth (70–300 km)',
   },
   {
     key: 'deep',
     label: 'Deep',
     csvCategory: 'Deep (>300 km)',
-    filterLabel: 'Deep: >300 km',
+    filterLabel: 'Deep (over 300 km)',
   },
 ] as const;
 

@@ -300,9 +300,8 @@ export const MagnitudeDepthScatterPlot = memo(function MagnitudeDepthScatterPlot
   return (
     <Panel
       title="Magnitude vs. depth"
-      subtitle="Individual earthquake events · depth increases downward · click to inspect"
+      subtitle="Strength vs. depth below ground · deeper quakes appear lower · click to inspect"
       className="flex h-full flex-col"
-      extra={<span className="text-xs text-slate-500">USGS · UTC</span>}
     >
       <div className="relative flex flex-1 flex-col px-4 pb-3">
         <div

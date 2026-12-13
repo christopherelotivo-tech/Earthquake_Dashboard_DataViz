@@ -21,7 +21,7 @@ interface ActiveFiltersBarProps {
 }
 
 const CHIP_CLASS =
-  'inline-flex min-h-7 items-center gap-1.5 rounded-full border border-teal-700/25 bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-[#103b38] transition-colors hover:border-teal-700/50 hover:bg-teal-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600';
+  'inline-flex min-h-7 items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-[#142D4E] transition-colors hover:border-slate-400 hover:bg-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142D4E]/40';
 
 export const ActiveFiltersBar = memo(function ActiveFiltersBar({
   filters,
@@ -73,7 +73,7 @@ export const ActiveFiltersBar = memo(function ActiveFiltersBar({
                 className={CHIP_CLASS}
               >
                 <span className="tabular-nums">{filters.year}</span>
-                <span aria-hidden="true" className="text-sm leading-none text-teal-800">
+                <span aria-hidden="true" className="text-sm leading-none text-slate-600">
                   ×
                 </span>
               </button>
@@ -92,7 +92,7 @@ export const ActiveFiltersBar = memo(function ActiveFiltersBar({
                   {UTC_MONTH_SHORT_NAMES[filters.month - 1]}
                   {filters.year !== 'all' ? ` ${filters.year}` : ''} (UTC)
                 </span>
-                <span aria-hidden="true" className="text-sm leading-none text-teal-800">
+                <span aria-hidden="true" className="text-sm leading-none text-slate-600">
                   ×
                 </span>
               </button>
@@ -111,7 +111,7 @@ export const ActiveFiltersBar = memo(function ActiveFiltersBar({
                   style={{ background: activeMagDef.color }}
                 />
                 <span>{activeMagDef.label}</span>
-                <span aria-hidden="true" className="text-sm leading-none text-teal-800">
+                <span aria-hidden="true" className="text-sm leading-none text-slate-600">
                   ×
                 </span>
               </button>
@@ -125,7 +125,7 @@ export const ActiveFiltersBar = memo(function ActiveFiltersBar({
                 className={CHIP_CLASS}
               >
                 <span>{activeDepthDef.label}</span>
-                <span aria-hidden="true" className="text-sm leading-none text-teal-800">
+                <span aria-hidden="true" className="text-sm leading-none text-slate-600">
                   ×
                 </span>
               </button>

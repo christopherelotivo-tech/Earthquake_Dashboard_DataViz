@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ActiveFiltersBar } from '@/components/ActiveFiltersBar';
 import { Icon, Panel } from '@/components/DashboardPrimitives';
 import { EpicenterMap } from '@/components/EpicenterMap';
@@ -46,18 +47,27 @@ function DashboardContent() {
     reload,
   } = useEarthquakeData();
 
+  const strongestEvent = useMemo(() => {
+    if (filteredRecords.length === 0) return null;
+    let best = filteredRecords[0];
+    for (const record of filteredRecords) {
+      if (record.Magnitude > best.Magnitude) best = record;
+    }
+    return best;
+  }, [filteredRecords]);
+
   const kpiCards = [
     {
       label: 'Total recorded earthquakes',
       value: isLoading ? '…' : error ? '—' : kpis.totalEarthquakes.toLocaleString(),
       suffix: '',
       note: isLoading
-        ? 'Loading USGS dataset…'
+        ? 'Loading USGS data…'
         : error
-          ? 'Dataset unavailable'
+          ? 'Data unavailable'
           : hasActiveFilters
-            ? `Matching active filters (of ${allRecords.length.toLocaleString()})`
-            : 'Unique USGS records (4.5+)',
+            ? `Out of ${allRecords.length.toLocaleString()} total earthquakes`
+            : 'Magnitude 4.5 and above',
       icon: 'activity',
     },
     {
@@ -69,11 +79,11 @@ function DashboardContent() {
           : '—',
       suffix: '',
       note: isLoading
-        ? 'Loading USGS dataset…'
+        ? 'Loading USGS data…'
         : error
-          ? 'Dataset unavailable'
-          : kpis.maxMagnitude !== null
-            ? 'Mixed magnitude types (mb, mww, mwr)'
+          ? 'Data unavailable'
+          : strongestEvent
+            ? `Strongest recorded · ${UTC_MONTH_SHORT_NAMES[strongestEvent.utcMonth - 1]} ${strongestEvent.utcYear} (UTC)`
             : 'No matching records',
       icon: 'activity',
     },
@@ -86,11 +96,11 @@ function DashboardContent() {
           : '—',
       suffix: !isLoading && kpis.averageDepthKm !== null ? 'km' : '',
       note: isLoading
-        ? 'Loading USGS dataset…'
+        ? 'Loading USGS data…'
         : error
-          ? 'Dataset unavailable'
+          ? 'Data unavailable'
           : kpis.averageDepthKm !== null
-            ? 'Mean focal depth in selection'
+            ? 'Average depth below the surface'
             : 'No matching records',
       icon: 'down',
     },
@@ -98,9 +108,12 @@ function DashboardContent() {
       label: 'Data coverage',
       value: kpis.dataCoverage,
       suffix: '',
-      note: `Fixed study period · view: ${
-        filters.month === null ? '' : `${UTC_MONTH_SHORT_NAMES[filters.month - 1]} `
-      }${filters.year === 'all' ? 'all years (UTC)' : `${filters.year} (UTC)`}`,
+      note:
+        filters.year === 'all' && filters.month === null
+          ? '5-year historical record (UTC)'
+          : `5-year study period · viewing ${
+              filters.month === null ? '' : `${UTC_MONTH_SHORT_NAMES[filters.month - 1]} `
+            }${filters.year === 'all' ? 'all years' : filters.year} (UTC)`,
       icon: 'calendar',
     },
   ];
@@ -108,7 +121,7 @@ function DashboardContent() {
   const controlsDisabled = isLoading || Boolean(error);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F1F5F9] font-sans text-[#1E293B]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F4F6F9] font-sans text-[#1E293B]">
       <header className="border-b border-slate-200 bg-white px-4 py-3.5 sm:px-5">
         <div className="mx-auto flex max-w-[1880px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 items-center gap-3.5">
@@ -116,12 +129,12 @@ function DashboardContent() {
               <Icon name="activity" className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
             <div className="min-w-0">
-              <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700">
-                <span>Geospatial analytics</span>
-                <span aria-hidden="true" className="text-slate-400">
+              <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                <span>Earthquake overview</span>
+                <span aria-hidden="true" className="text-slate-300">
                   /
                 </span>
-                <span className="text-slate-500">Philippine Region</span>
+                <span>Philippine Region</span>
               </div>
               <h1 className="text-lg font-bold tracking-tight text-[#142D4E] sm:text-xl lg:text-[24px]">
                 Philippine Region Earthquake Activity Dashboard
@@ -135,13 +148,13 @@ function DashboardContent() {
 
           <div className="text-left sm:text-right">
             <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-700" />
-              Academic Dashboard · Verified USGS CSV
+              <span className="h-1.5 w-1.5 rounded-full bg-[#142D4E]" />
+              Academic Dashboard · USGS Historical Data
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               Source:{' '}
               <a
-                className="font-semibold text-[#142D4E] underline-offset-2 hover:text-teal-800 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                className="font-semibold text-[#142D4E] underline-offset-2 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142D4E]/40"
                 href="https://earthquake.usgs.gov/earthquakes/search/"
                 target="_blank"
                 rel="noreferrer"
@@ -160,12 +173,9 @@ function DashboardContent() {
             aria-live="polite"
             className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
           >
-            <Icon name="info" className="h-4 w-4 text-teal-700" />
-            <b>Loading dataset</b>
-            <span>
-              Reading cleaned USGS earthquake records from{' '}
-              <code>public/data/Earthquake_Dataset_2021-2025.csv</code> (UTC)…
-            </span>
+            <Icon name="info" className="h-4 w-4 text-[#142D4E]" />
+            <b>Loading data</b>
+            <span>Reading USGS historical earthquake records (2021–2025, UTC)…</span>
           </div>
         )}
 
@@ -189,17 +199,6 @@ function DashboardContent() {
             >
               Retry loading
             </button>
-          </div>
-        )}
-
-        {!isLoading && !error && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-teal-200/80 bg-teal-50/70 px-4 py-2 text-xs text-[#103b38]">
-            <Icon name="info" className="h-4 w-4 text-teal-700" />
-            <b className="font-semibold">Cleaned USGS dataset loaded</b>
-            <span>
-              {allRecords.length.toLocaleString()} verified earthquake records (Magnitude
-              4.5+, 2021–2025, UTC) within the Philippine study region (4°–22°N, 116°–127°E).
-            </span>
           </div>
         )}
 
@@ -277,7 +276,7 @@ function DashboardContent() {
               onClick={resetFilters}
               className={`${CONTROL_CLASS} flex w-full items-center justify-center gap-2 px-4 font-medium sm:col-span-2 lg:col-span-1 lg:w-auto ${
                 hasActiveFilters || selectedEvent
-                  ? 'border-teal-700/50 bg-teal-50 text-teal-900 hover:bg-teal-100/80'
+                  ? 'border-[#142D4E]/40 bg-[#142D4E]/5 text-[#142D4E] hover:bg-[#142D4E]/10'
                   : 'border-slate-300 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -304,22 +303,14 @@ function DashboardContent() {
           aria-label="Summary metrics"
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {kpiCards.map((k, i) => (
+          {kpiCards.map((k) => (
             <div
               key={k.label}
               className="flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(20,45,78,0.04)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[13px] font-medium text-slate-600">{k.label}</h2>
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                    i === 1
-                      ? 'bg-amber-50 text-amber-700'
-                      : i === 2
-                        ? 'bg-sky-50 text-sky-700'
-                        : 'bg-teal-50 text-teal-700'
-                  }`}
-                >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#142D4E]">
                   <Icon name={k.icon} className="h-4 w-4" />
                 </span>
               </div>
@@ -332,26 +323,26 @@ function DashboardContent() {
                   </>
                 )}
               </p>
-              <p className="mt-1 text-xs text-slate-500">{k.note}</p>
+              <p className="mt-1 text-xs text-slate-600">{k.note}</p>
             </div>
           ))}
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded bg-teal-700" />
+            <span className="h-4 w-1 rounded bg-[#142D4E]" />
             <h2 className="text-sm font-semibold text-[#142D4E]">
               Earthquake activity overview
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
             <span className="tabular-nums">
               {isLoading
                 ? 'Loading events…'
                 : `${filteredRecords.length.toLocaleString()} recorded events shown`}
             </span>
             <span aria-hidden="true" className="h-3 border-l border-slate-300" />
-            <span>All times in UTC</span>
+            <span>USGS · All times in UTC</span>
           </div>
         </div>
 
@@ -380,10 +371,10 @@ function DashboardContent() {
         <div className="grid min-w-0 items-stretch gap-3 lg:grid-cols-[1.06fr_1fr]">
           <Panel
             title="Earthquake epicenter map"
-            subtitle="Spatial distribution across the Philippine region · hover or click any marker"
+            subtitle="Where earthquakes occurred · hover or click a circle for details"
             className="flex h-full flex-col"
             extra={
-              <span className="flex items-center gap-1.5 rounded bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600">
+              <span className="flex items-center gap-1.5 rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
                 <Icon name="layers" className="h-3.5 w-3.5" />
                 Epicenters
               </span>
@@ -407,9 +398,9 @@ function DashboardContent() {
                     disabled={controlsDisabled}
                     aria-pressed={isSelected}
                     onClick={() => toggleMagnitude(g.key)}
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
+                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142D4E]/40 ${
                       isSelected
-                        ? 'border-teal-700 bg-teal-50/90 font-semibold text-[#142D4E]'
+                        ? 'border-[#142D4E] bg-slate-100 font-semibold text-[#142D4E]'
                         : 'border-transparent hover:bg-slate-100'
                     }`}
                   >

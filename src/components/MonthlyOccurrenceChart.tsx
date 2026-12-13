@@ -98,10 +98,10 @@ export const MonthlyOccurrenceChart = memo(function MonthlyOccurrenceChart({
 
   const subtitle =
     selectedYear === 'all'
-      ? 'Complete 2021–2025 UTC trend · click a point to inspect a month'
+      ? 'Monthly earthquake count over time · click any point to explore'
       : selectedMonth !== null
-        ? `Comparing all 12 UTC months of ${selectedYear} · ${UTC_MONTH_NAMES[selectedMonth - 1]} active (click to deselect)`
-        : `Drilled into ${selectedYear} (12 UTC months) · click a month to filter`;
+        ? `Comparing all 12 months of ${selectedYear} · ${UTC_MONTH_NAMES[selectedMonth - 1]} selected (click to clear)`
+        : `Monthly counts for ${selectedYear} (UTC) · click a month to filter`;
 
   const ariaSummary =
     peakMonth && seriesTotal > 0
@@ -127,7 +127,7 @@ export const MonthlyOccurrenceChart = memo(function MonthlyOccurrenceChart({
               ← All years (2021–2025)
             </button>
           )}
-          <span className="rounded bg-teal-50 px-2 py-1 text-xs font-medium tabular-nums text-teal-800">
+          <span className="rounded bg-slate-100 px-2 py-1 text-xs font-medium tabular-nums text-[#142D4E]">
             {periodBadgeLabel}
           </span>
         </div>
